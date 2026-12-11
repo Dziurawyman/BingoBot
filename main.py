@@ -7,7 +7,7 @@ import random as rd
 # W Bingo karty nie powtarzają się na planszy
 # łącznie kart w zbiorze jest 50
 
-cards = ["Karta1","Karta2","Karta3","Karta4","Karta5",]
+cards = ["Karta1","Karta2","Karta3","Karta4","Karta5"]
 n = 5
 
 def divide():
@@ -21,7 +21,7 @@ class Card():
     def __str__(self):
         return f"{self.name} : {self.wasseen}"
 
-    def wasSeen(self):
+    def was_seen(self):
         self.wasseen = 1
 
 class BingoBoard():
@@ -41,7 +41,7 @@ class BingoBoard():
         for i in range(size+2):
             self.board_result.append(0)
 
-    def showBoard(self):
+    def show_board(self):
         for y in range(self.size):
             for x in range(self.size):
                 print(self.board[y][x], end=" ")
@@ -49,34 +49,34 @@ class BingoBoard():
                 print(f'MD:{self.board_result[y + 1]},SD:{self.board_result[y + 2]}')
             print("")
 
-    def changePosition(self,x:int,y:int,new_element:str):
+    def change_position(self,x:int,y:int):
         if x < 0 or x>=self.size:
             print("Error, x was out of board bounds")
         if y < 0 or y>=self.size:
             print("Error, y was out of board bounds")
-        self.board[x][y].wasSeen()
+        self.board[x][y].was_seen()
 
     def win_row(self,row:int):
         for y in range(self.size):
-                self.changePosition(row,y,1)
+                self.change_position(row,y)
 
     def win_col(self,col:int):
         for y in range(self.size):
-                self.changePosition(y,col,1)
+                self.change_position(y,col)
 
     def win_diagonal_main(self):
-        position = 0
         for i in range(self.size):
-            self.changePosition(position,position,1)
-            position +=1
+            self.change_position(i,i)
 
 
     def win_diagonal_side(self):
         position = self.size-1
         for i in range(self.size):
-            self.changePosition(position,position,1)
+            self.change_position(position,position,1)
             position -= 1
 
 board = BingoBoard(n)
 divide()
-board.showBoard()
+board.win_diagonal_main()
+board.show_board()
+divide()
