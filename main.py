@@ -4,16 +4,25 @@ import random as rd
 #               n w rzędzie,kolumnie lub przecięciu znaków oznaczają wygraną
 
 
-# W Bingo kart nie
+# W Bingo karty nie powtarzają się na planszy
+# łącznie kart w zbiorze jest 50
+
+cards = ["Karta1","Karta2","Karta3","Karta4","Karta5",]
 n = 5
 
 def divide():
     print("===========================================")
 
-class card():
-    def __init__(self):
-        self.cardname = "Nazwa"
+class Card():
+    def __init__(self,name):
+        self.name = name
         self.wasseen = 0
+
+    def __str__(self):
+        return f"{self.name} : {self.wasseen}"
+
+    def wasSeen(self):
+        self.wasseen = 1
 
 class BingoBoard():
     def __init__(self,size:int ):
@@ -22,25 +31,30 @@ class BingoBoard():
         self.board_result = [] # 2 last are main diagonal and side diagonal
         for i in range(size):
             x = []
+
             for j in range(size):
-                x.append(0)
+                id = rd.randint(0, len(cards) - 1)
+                card = Card(cards[id])
+                x.append(card)
             self.board.append(x)
 
         for i in range(size+2):
             self.board_result.append(0)
 
     def showBoard(self):
-        for i,element in enumerate(self.board):
-            print(f'{element} {self.board_result[i]}')
-            if self.size-1 == i:
-                print(f'MD:{self.board_result[i+1]},SD:{self.board_result[i+2]}')
+        for y in range(self.size):
+            for x in range(self.size):
+                print(self.board[y][x], end=" ")
+            if self.size - 1 == y:
+                print(f'MD:{self.board_result[y + 1]},SD:{self.board_result[y + 2]}')
+            print("")
 
     def changePosition(self,x:int,y:int,new_element:str):
         if x < 0 or x>=self.size:
             print("Error, x was out of board bounds")
         if y < 0 or y>=self.size:
             print("Error, y was out of board bounds")
-        self.board[x][y] = new_element
+        self.board[x][y].wasSeen()
 
     def win_row(self,row:int):
         for y in range(self.size):
@@ -64,9 +78,5 @@ class BingoBoard():
             position -= 1
 
 board = BingoBoard(n)
-board.showBoard()
-
 divide()
-
-board.win_row(1)
 board.showBoard()
