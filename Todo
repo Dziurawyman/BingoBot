@@ -1,1 +1,7 @@
-Add "Aligment" property for cards
+Add X,Y,Diagonals separation in results.
+Cleanup the functions and separate some of the implemenetation's into functions
+Make cards being placed into txt file with structure
+Cardname,CardAligment
+Cardname,CardAligment
+Cardname,CardAligment
+(...)
