@@ -11,16 +11,37 @@ from enum import Enum
 
 def divide():
     print("===========================================")
+
+def CardsImporter():
+    """Imports cards from text file, and converts them into objects"""
+    cards = []
+    path = "Cards.txt"
+    file = open(path,"r", encoding="utf-8")
+    cards_raw = file.readlines()
+    splited_cards = []
+    # Spliting cards by "," to get name and aligment
+    for card in cards_raw:
+        card = card.split(",")
+        card[1] = card[1].strip("\n")
+        splited_cards.append(card)
+    # Adding img_paths created from card names
+    for card in splited_cards:
+        img_path = str(card[0])
+        img_path = img_path.replace(" ","_").lower()
+        cards.append(Card(card[0],card[1],img_path))
+    return cards
+
 class CardAligment(Enum):
     Good = 0
     Neutral = 1
     bad = 2
 
 class Card():
-    def __init__(self,name:str,aligment:CardAligment):
+    def __init__(self,name:str,aligment:CardAligment,img_path):
         self.name = name
         self.wasseen = False
         self.aligment = aligment
+        self.img_path = img_path
 
     def __str__(self):
         return f"{self.name} : {self.wasseen} [{self.aligment}]"
@@ -29,30 +50,28 @@ class Card():
         self.wasseen = True
 
 class BingoBoard():
-    def __init__(self,size:int ):
+    def __init__(self,size:int,cards ):
         self.size = size
         self.board = []
         self.diagonal_main = []
         self.diagonal_side = []
         self.board_result = [] # 2 last are main diagonal and side diagonal
         self.avaliable_cards = cards.copy()
+        # Creates 2D grid and places random cards inside
         for i in range(size):
             x = []
-
             for j in range(size):
                 id = rd.randint(0, len(self.avaliable_cards) - 1)
-                card = Card(self.avaliable_cards[id][0],self.avaliable_cards[id][1])
+                card = self.avaliable_cards[id]
                 self.avaliable_cards.pop(id)
                 x.append(card)
             self.board.append(x)
-
+        # TODO: Replace board_result with a list of 3 elements: One for x,y and diagonals
         for i in range(size+2):
             self.board_result.append(0)
 
         self.create_diagonal_main()
         self.create_diagonal_side()
-
-        print(self.board_result)
 
     def show_board(self):
         for y in range(self.size):
@@ -107,16 +126,14 @@ class BingoBoard():
         position = self.size-1
         for i in range(self.size):
             self.change_position(position,i)
-            print(position)
             position -= 1
 
 #cards = [("Karta1",CardAligment.Neutral),]
-cards = [(f"Karta{i}", CardAligment.Neutral) for i in range(1, 51)]
 n = 5
+cards = CardsImporter()
 
-board = BingoBoard(n)
+board = BingoBoard(n,cards)
 divide()
 board.win_diagonal_side()
-
 board.show_board()
 divide()
