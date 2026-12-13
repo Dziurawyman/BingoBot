@@ -39,15 +39,15 @@ class CardAligment(Enum):
 class Card():
     def __init__(self,name:str,aligment:CardAligment,img_path):
         self.name = name
-        self.wasseen = False
+        self.was_seen = False
         self.aligment = aligment
         self.img_path = img_path
 
     def __str__(self):
-        return f"{self.name} : {self.wasseen} [{self.aligment}]"
+        return f"{self.name} : {self.was_seen} [{self.aligment}]"
 
-    def was_seen(self):
-        self.wasseen = True
+    def make_seen(self):
+        self.was_seen = True
 
 class BingoBoard():
     def __init__(self,size:int,cards ):
@@ -56,6 +56,11 @@ class BingoBoard():
         self.diagonal_main = []
         self.diagonal_side = []
         self.board_result = [] # 2 last are main diagonal and side diagonal
+        self.results = {
+            "x" : [],
+            "y" : [],
+            "d" : [0,0]
+        }
         self.avaliable_cards = cards.copy()
         # Creates 2D grid and places random cards inside
         for i in range(size):
@@ -66,9 +71,10 @@ class BingoBoard():
                 self.avaliable_cards.pop(id)
                 x.append(card)
             self.board.append(x)
-        # TODO: Replace board_result with a list of 3 elements: One for x,y and diagonals
-        for i in range(size+2):
-            self.board_result.append(0)
+
+        for i in range(size):
+            self.results["x"].append(0)
+            self.results["y"].append(0)
 
         self.create_diagonal_main()
         self.create_diagonal_side()
@@ -77,10 +83,8 @@ class BingoBoard():
         for y in range(self.size):
             for x in range(self.size):
                 print(self.board[y][x], end=" | ")
-            print(f"{self.board_result[y]}",end="")
-            if self.size - 1 == y:
-                print(f' MD:{self.board_result[y + 1]},SD:{self.board_result[y + 2]}')
             print("")
+            #Counters are no longer printed
 
     def create_diagonal_main(self):
         for i in range(self.size):
@@ -100,14 +104,16 @@ class BingoBoard():
         if y < 0 or y>=self.size:
             print("Error, y was out of board bounds")
             return
-        if self.board[x][y].wasseen != 1: #
-            self.board_result[y] +=1
-            # Add diagonals
+        if not self.board[y][x].was_seen: #
+            # Incrementing the rows [y] and the columns [x] score
+            self.results["y"][y] += 1
+            self.results["x"][x] += 1
+            # Incrementing the diagonals [d] scores
             if f"{x},{y}" in self.diagonal_main:
-                self.board_result[self.size] +=1
+                self.results["d"][0] +=1
             if f"{x},{y}" in self.diagonal_side:
-                self.board_result[self.size+1] +=1
-        self.board[x][y].was_seen()
+                self.results["d"][1] +=1
+            self.board[y][x].make_seen()
 
     def win_row(self,row:int):
         for y in range(self.size):
@@ -128,12 +134,13 @@ class BingoBoard():
             self.change_position(position,i)
             position -= 1
 
-#cards = [("Karta1",CardAligment.Neutral),]
-n = 5
+n = 3
 cards = CardsImporter()
 
 board = BingoBoard(n,cards)
 divide()
-board.win_diagonal_side()
+board.win_col(1)
 board.show_board()
 divide()
+
+print(board.results)
