@@ -93,10 +93,12 @@ class BingoBoard():
             self.results["y"][y] += 1
             self.results["x"][x] += 1
             # Incrementing the diagonals [d] scores
-            if f"{x},{y}" in self.diagonal_main:
-                self.results["d"][0] +=1
-            if f"{x},{y}" in self.diagonal_side:
-                self.results["d"][1] +=1
+            # point is in main diagonal if x = y
+            if y == x:
+                self.results["d"][0]+=1
+            #point is in second diagonal if y = |x-a| where a is the length of a side in a rectangle
+            if y == abs(x - self.size-1):
+                self.results["d"][1]+=1
             self.board[y][x].make_seen()
 
     def win_row(self,row:int):
@@ -123,7 +125,7 @@ cards = CardsImporter()
 
 board = BingoBoard(n,cards)
 divide()
-board.win_col(1)
+board.win_diagonal_main()
 board.show_board()
 divide()
 
