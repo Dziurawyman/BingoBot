@@ -53,8 +53,6 @@ class BingoBoard():
     def __init__(self,size:int,cards ):
         self.size = size
         self.board = []
-        self.diagonal_main = []
-        self.diagonal_side = []
         self.board_result = [] # 2 last are main diagonal and side diagonal
         self.results = {
             "x" : [],
@@ -76,26 +74,12 @@ class BingoBoard():
             self.results["x"].append(0)
             self.results["y"].append(0)
 
-        self.create_diagonal_main()
-        self.create_diagonal_side()
-
     def show_board(self):
         for y in range(self.size):
             for x in range(self.size):
                 print(self.board[y][x], end=" | ")
             print("")
             #Counters are no longer printed
-
-    def create_diagonal_main(self):
-        for i in range(self.size):
-            self.diagonal_main.append(f"{i},{i}")
-
-
-    def create_diagonal_side(self):
-        position = self.size-1
-        for i in range(self.size):
-            self.diagonal_side.append(f"{position},{i}")
-            position -= 1
 
     def change_position(self,x:int,y:int):
         if x < 0 or x>=self.size:
